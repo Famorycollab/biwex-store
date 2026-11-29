@@ -2,7 +2,6 @@
 //  Projet : Biwex Store - 3LIG ISG Sousse
 //  Binôme : Famory TOURE & Abdoul TRAORE
 //
-//  EXPLICATION SIMPLE POUR LA PROFESSEURE :
 //  Ce pipeline se lance automatiquement dès qu'un développeur
 //  envoie (push) son code sur la branche "dev".
 //  Il contient 6 étapes (stages) obligatoires :

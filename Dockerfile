@@ -2,7 +2,6 @@
 #  Projet : DevOps 3LIG - ISG Sousse
 #  Binôme : Famory TOURE & Abdoul TRAORE
 #
-#  NOTION FACILE DU COURS À EXPLIQUER À LA PROF :
 #  C'est un Dockerfile "Multi-Stage" (en 2 étapes simples) :
 #  - Étape 1 (builder) : La cuisine où on prépare et installe les outils.
 #  - Étape 2 (finale)   : La salle à manger où on ne garde que le plat prêt.
@@ -54,7 +53,6 @@ COPY --from=builder /opt/venv /opt/venv
 # Copier tous les fichiers de notre site web (app.py, templates, static, scripts)
 COPY . .
 
-# NOTION DE SÉCURITÉ DU COURS :
 # Par défaut, Docker utilise l'utilisateur "root" (administrateur suprême).
 # Pour la sécurité, on crée un utilisateur standard simple appelé "appuser".
 # Si un pirate attaque le site web, il sera bloqué et n'aura pas les droits d'administration !

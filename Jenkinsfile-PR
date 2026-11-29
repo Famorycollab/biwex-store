@@ -2,7 +2,6 @@
 //  Projet : Biwex Store - 3LIG ISG Sousse
 //  Binôme : Famory TOURE & Abdoul TRAORE
 //
-//  EXPLICATION SIMPLE POUR LA PROFESSEURE :
 //  Ce pipeline sert de contrôle de sécurité à l'entrée.
 //  Dès qu'un développeur propose une Pull Request vers "dev",
 //  Jenkins teste le code automatiquement avant d'autoriser la fusion :
