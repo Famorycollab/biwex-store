@@ -67,6 +67,7 @@ from functools import wraps
 
 # os : accès aux variables d'environnement
 import os
+from datetime import datetime
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -1315,23 +1316,53 @@ def order_confirmation(id):
 def admin():
     """
     Dashboard administrateur.
-    Affiche : produits, commandes, utilisateurs, stats newsletter.
-    Calcule le chiffre d'affaires total (commandes Payées + Livrées).
+    Affiche les produits, commandes, utilisateurs et statistiques newsletter.
+    Calcule le chiffre d'affaires total et les revenus mensuels réels.
     """
     products = Product.query.order_by(Product.id.desc()).all()
     orders = Order.query.order_by(Order.id.desc()).all()
     users = User.query.order_by(User.created_at.desc()).all()
     newsletters = Newsletter.query.count()
 
-    # Chiffre d'affaires : uniquement les commandes payées ou livrées
-    total_rev = sum(o.total for o in orders if o.status in ('Payée', 'Livrée'))
+    # Commandes payées ou livrées uniquement
+    paid_orders = [
+        o for o in orders
+        if o.status in ('Payée', 'Livrée')
+    ]
 
-    return render_template('admin.html',
-                           products=products,
-                           orders=orders,
-                           users=users,
-                           newsletters=newsletters,
-                           total_rev=total_rev)
+    # Chiffre d'affaires total
+    total_rev = sum(o.total for o in paid_orders)
+
+    # Revenus réels des sept derniers mois
+    monthly_revenues = []
+    today = datetime.utcnow()
+
+    for i in range(6, -1, -1):
+        month_index = today.year * 12 + today.month - 1 - i
+        year = month_index // 12
+        month = month_index % 12 + 1
+
+        revenue = sum(
+            o.total for o in paid_orders
+            if o.created_at
+            and o.created_at.year == year
+            and o.created_at.month == month
+        )
+
+        monthly_revenues.append({
+            'label': f'{month:02d}/{year}',
+            'revenue': round(revenue, 2)
+        })
+
+    return render_template(
+        'admin.html',
+        products=products,
+        orders=orders,
+        users=users,
+        newsletters=newsletters,
+        total_rev=total_rev,
+        monthly_revenues=monthly_revenues
+    )
 
 
 @app.route('/admin/product/add', methods=['POST'])
