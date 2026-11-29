@@ -256,7 +256,7 @@ ARTEFACTS SCELLES DANS JENKINS :
 
 STATUT : CONFORME ET PRET POUR DEPLOIEMENT EN PRODUCTION COMMERCIALE
 
-Binôme d ingenieurs etudiants :
+Binôme  etudiants :
   - Famory TOURE  (Branche feature/famory-toure)
   - Abdoul TRAORE (Branche feature/abdoul-traore)
 Audience : 3LIG - Module Introduction au DevOps - ISG Sousse 2026/2027
@@ -291,7 +291,7 @@ Enseignante : Mme Zaineb SAKHRAWI
                 REM Supprimer le conteneur de qualification
                 "%DOCKER_CMD%" rm -f %CONTAINER_NAME% 2>NUL
 
-                REM RAPPEL IMPORTANT POUR LA PROF :
+                REM RAPPEL IMPORTANT  :
                 REM Les images biwex-store:v1.1.0-py311 et :latest NE SONT PAS supprimees !
                 REM Elles restent stockees dans Docker pour pouvoir etre deployee en production.
                 echo [Conservation] Les images officielles de production sont conservees dans Docker.
