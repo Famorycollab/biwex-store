@@ -231,6 +231,127 @@
       </a>
     </div>
   </section>
+    <!-- RECOMMANDATIONS PERSONNALISÉES -->
+  {% if recommended_products %}
+  <section class="recommendations-section">
+
+    <div class="section-heading-mytek">
+      <div>
+        <h2>
+          <i class="bi bi-stars"></i>
+          {{ recommendation_title }}
+        </h2>
+        <p>{{ recommendation_subtitle }}</p>
+      </div>
+    </div>
+
+    <div class="mytek-products-grid">
+
+      {% for p in recommended_products %}
+
+      <div class="mytek-product-card">
+
+        <div class="card-badge-top">
+          {% if p.original_price and p.original_price > p.price %}
+            <span class="badge-promo-mytek">
+              -{{ "%.0f"|format((p.original_price - p.price) / p.original_price * 100) }}% PROMO
+            </span>
+          {% else %}
+            <span></span>
+          {% endif %}
+
+          <span class="badge-stock-mytek">
+            <i class="bi bi-check-circle-fill"></i> EN STOCK
+          </span>
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <button class="wishlist-btn-mytek {% if p.id in wishlist_ids %}active{% endif %}"
+                onclick="toggleWishlist({{ p.id }}, event)"
+                title="Ajouter aux favoris">
+          <i class="bi bi-heart-fill"></i>
+        </button>
+        {% endif %}
+
+        <a href="/product/{{ p.id }}" class="card-img-link">
+          <img src="{{ p.image }}"
+               alt="{{ p.name }}"
+               loading="lazy"
+               class="card-prod-img"
+               referrerpolicy="no-referrer"
+               onerror="this.onerror=null; this.src='/placeholder/{{ p.id }}';">
+        </a>
+
+        <div class="card-body-mytek">
+
+          <div class="card-cat-brand">
+            {{ p.category }} • Réf: BIW-{{ p.id }}
+          </div>
+
+          <h3 class="card-prod-title">
+            <a href="/product/{{ p.id }}">{{ p.name }}</a>
+          </h3>
+
+          <div class="card-rating-wrap">
+            <div class="stars-gold">
+              {% for i in range(1, 6) %}
+                {% if i <= p.rating %}
+                  <i class="bi bi-star-fill"></i>
+                {% elif i - 0.5 <= p.rating %}
+                  <i class="bi bi-star-half"></i>
+                {% else %}
+                  <i class="bi bi-star"></i>
+                {% endif %}
+              {% endfor %}
+            </div>
+            <span class="rating-number">({{ p.review_count }})</span>
+          </div>
+
+          <div class="card-price-block">
+            <div class="price-current-mytek">
+              {{ p.price|format_dt }}
+            </div>
+
+            {% if p.original_price and p.original_price > p.price %}
+            <div class="price-old-wrap">
+              <span class="price-old-mytek">
+                {{ p.original_price|format_dt }}
+              </span>
+              <span class="price-save-mytek">
+                -{{ (p.original_price - p.price)|format_dt }}
+              </span>
+            </div>
+            {% endif %}
+          </div>
+
+        </div>
+
+        <div class="card-actions-mytek">
+
+          <form action="/cart/add/{{ p.id }}" method="post" class="add-to-cart-form">
+            <input type="hidden" name="qty" value="1">
+            <button type="submit" class="btn-add-cart-mytek">
+              <i class="bi bi-cart-plus-fill"></i>
+              <span>Ajouter</span>
+            </button>
+          </form>
+
+          <a href="https://wa.me/{{ WHATSAPP_NUMBER }}?text=Bonjour%20Biwex,%20je%20souhaite%20commander%20:%20{{ p.name }}"
+             target="_blank"
+             class="btn-wa-direct-mytek">
+            <i class="bi bi-whatsapp"></i>
+          </a>
+
+        </div>
+
+      </div>
+
+      {% endfor %}
+
+    </div>
+
+  </section>
+  {% endif %}
 
   <!-- Disposition Principale en 2 Colonnes (Filtres MyTek Gauche + Grille Produits Droite) -->
   <div class="main-shop-layout">
@@ -470,12 +591,24 @@
                title="Commander par WhatsApp">
               <i class="bi bi-whatsapp"></i>
             </a>
-            {% else %}
-            <button class="btn-rupture-mytek" disabled>
-              <i class="bi bi-clock-history"></i> Indisponible
-            </button>
-            {% endif %}
-          </div>
+           {% else %}
+<button class="btn-rupture-mytek" disabled>
+  <i class="bi bi-clock-history"></i> Indisponible
+</button>
+{% endif %}
+
+<!-- Bouton Comparer -->
+<form action="{{ url_for('add_to_compare', id=p.id) }}"
+      method="post"
+      class="compare-form">
+  <button type="submit"
+          class="btn-compare-mytek"
+          title="Comparer {{ p.name }}">
+    <i class="bi bi-arrow-left-right"></i>
+    <span>Comparer</span>
+  </button>
+</form>
+</div>
 
         </div>
         {% else %}

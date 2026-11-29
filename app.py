@@ -298,10 +298,19 @@ def inject_global_vars():
                 cart_count += qty
                 cart_total += p.price * qty
 
+        # Calcul des produits sélectionnés pour la comparaison
+    compare_ids = session.get('compare_products', [])
+
+    if not isinstance(compare_ids, list):
+        compare_ids = []
+
+    compare_count = len(compare_ids)
+
     return {
         'global_categories': categories,
         'global_cart_count': cart_count,
         'global_cart_total': cart_total,
+        'global_compare_count': compare_count,
         'WHATSAPP_NUMBER': WHATSAPP_NUMBER
     }
 
@@ -686,7 +695,57 @@ def index():
     # Ventes Flash : produits avec remise (original_price > price) - max 4 pour réduire le défilement
     flash_products = [p for p in all_prods if p.original_price and p.original_price > p.price]
     flash_products.sort(key=lambda x: (x.original_price - x.price), reverse=True)
+        # ==========================================
+    # RECOMMANDATIONS PERSONNALISÉES
+    # ==========================================
 
+    recommended_products = []
+    recommendation_title = "Découvrez nos produits populaires"
+    recommendation_subtitle = "Une sélection des produits les mieux notés."
+
+    if current_user.is_authenticated:
+
+        # Récupérer les articles des commandes payées ou livrées
+        purchased_items = OrderItem.query.join(
+            Order, OrderItem.order_id == Order.id
+        ).filter(
+            Order.user_id == current_user.id,
+            Order.status.in_(['Payée', 'Expédiée', 'Livrée'])
+        ).all()
+
+        # Identifier les produits déjà achetés
+        purchased_ids = [item.product_id for item in purchased_items]
+
+        # Identifier les catégories préférées du client
+        preferred_categories = list({
+            item.product.category
+            for item in purchased_items
+            if item.product and item.product.category
+        })
+
+        # Rechercher des produits similaires dans ces catégories
+        if preferred_categories:
+            recommended_products = Product.query.filter(
+                Product.category.in_(preferred_categories),
+                Product.stock > 0,
+                Product.id.notin_(purchased_ids)
+            ).order_by(
+                Product.rating.desc(),
+                Product.review_count.desc()
+            ).limit(4).all()
+
+            if recommended_products:
+                recommendation_title = "Recommandé pour vous"
+                recommendation_subtitle = "Des produits sélectionnés selon vos achats."
+
+    # Produits populaires si aucune recommandation personnalisée
+    if not recommended_products:
+        recommended_products = Product.query.filter(
+            Product.stock > 0
+        ).order_by(
+            Product.rating.desc(),
+            Product.review_count.desc()
+        ).limit(4).all()
     # Wishlist de l'utilisateur connecté (pour afficher les cœurs remplis)
     wishlist_ids = []
     if current_user.is_authenticated:
@@ -706,7 +765,10 @@ def index():
                            sort=sort,
                            in_stock=in_stock,
                            selected_brand=selected_brand,
-                           wishlist_ids=wishlist_ids)
+                           wishlist_ids=wishlist_ids,
+                           recommended_products=recommended_products,
+                           recommendation_title=recommendation_title,
+                           recommendation_subtitle=recommendation_subtitle,)
 
 
 # ── FICHE PRODUIT ─────────────────────────────────────────────
@@ -811,6 +873,86 @@ def wishlist():
     """Page de la liste de souhaits de l'utilisateur connecté."""
     items = Wishlist.query.filter_by(user_id=current_user.id).order_by(Wishlist.created_at.desc()).all()
     return render_template('wishlist.html', items=items)
+# ═══════════════════════════════════════════════════════════════
+#                     COMPARAISON DES PRODUITS
+# ═══════════════════════════════════════════════════════════════
+
+@app.route('/compare')
+def compare():
+    """Affiche les produits sélectionnés pour la comparaison."""
+
+    compare_ids = session.get('compare_products', [])
+
+    if not isinstance(compare_ids, list):
+        compare_ids = []
+
+    products = []
+
+    for product_id in compare_ids:
+        product = Product.query.get(product_id)
+
+        if product:
+            products.append(product)
+
+    return render_template('compare.html', products=products)
+
+
+@app.route('/compare/add/<int:id>', methods=['POST'])
+def add_to_compare(id):
+    """Ajoute un produit à la liste de comparaison."""
+
+    product = Product.query.get_or_404(id)
+
+    compare_ids = session.get('compare_products', [])
+
+    if not isinstance(compare_ids, list):
+        compare_ids = []
+
+    if id in compare_ids:
+        flash('Ce produit est déjà dans votre comparaison.', 'info')
+
+    elif len(compare_ids) >= 3:
+        flash('Vous ne pouvez comparer que 3 produits maximum.', 'warning')
+
+    else:
+        compare_ids.append(id)
+        session['compare_products'] = compare_ids
+        session.modified = True
+
+        flash(f'{product.name} ajouté à la comparaison !', 'success')
+
+    return redirect(request.referrer or url_for('index'))
+
+
+@app.route('/compare/remove/<int:id>', methods=['POST'])
+def remove_from_compare(id):
+    """Retire un produit de la comparaison."""
+
+    compare_ids = session.get('compare_products', [])
+
+    if not isinstance(compare_ids, list):
+        compare_ids = []
+
+    if id in compare_ids:
+        compare_ids.remove(id)
+
+    session['compare_products'] = compare_ids
+    session.modified = True
+
+    flash('Produit retiré de la comparaison.', 'success')
+
+    return redirect(url_for('compare'))
+
+
+@app.route('/compare/clear', methods=['POST'])
+def clear_compare():
+    """Vide complètement la liste de comparaison."""
+
+    session.pop('compare_products', None)
+
+    flash('La comparaison a été vidée.', 'success')
+
+    return redirect(url_for('compare'))
 
 
 # ═══════════════════════════════════════════════════════════════
