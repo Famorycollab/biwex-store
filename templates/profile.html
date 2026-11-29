@@ -91,6 +91,47 @@
                 <span class="order-total">{{ "%.2f"|format(order.total) }} DT</span>
               </div>
             </div>
+                        <!-- Suivi de la commande -->
+            {% set steps = ['En attente', 'Payée', 'Expédiée', 'Livrée'] %}
+            {% set progress = namespace(current=0) %}
+
+            {% for step in steps %}
+              {% if order.status == step %}
+                {% set progress.current = loop.index0 %}
+              {% endif %}
+            {% endfor %}
+
+            <div class="order-tracking">
+
+              <div class="tracking-progress">
+                <div class="tracking-progress-bar"
+                     style="width: {{ (progress.current / 3 * 100)|round }}%;">
+                </div>
+              </div>
+
+              <div class="tracking-steps">
+                {% for step in steps %}
+                  <div class="tracking-step
+                    {% if loop.index0 < progress.current %}completed
+                    {% elif loop.index0 == progress.current %}active
+                    {% endif %}">
+
+                    <div class="tracking-icon">
+                      {% if loop.index0 < progress.current %}
+                        <i class="bi bi-check-lg"></i>
+                      {% elif loop.index0 == progress.current %}
+                        <i class="bi bi-circle-fill"></i>
+                      {% else %}
+                        <i class="bi bi-circle"></i>
+                      {% endif %}
+                    </div>
+
+                    <span>{{ step }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+
+            </div>
             <div class="order-products">
               {% for item in order.items %}
               <div class="order-product-row">
