@@ -1324,6 +1324,17 @@ def admin():
     users = User.query.order_by(User.created_at.desc()).all()
     newsletters = Newsletter.query.count()
 
+    # Alertes de stock
+    low_stock_products = Product.query.filter(
+        Product.stock > 0,
+        Product.stock <= 5
+    ).order_by(Product.stock.asc()).all()
+
+    # Produits totalement épuisés
+    out_of_stock_products = Product.query.filter(
+        Product.stock <= 0
+    ).order_by(Product.name.asc()).all()
+
     # Commandes payées ou livrées uniquement
     paid_orders = [
         o for o in orders
@@ -1361,7 +1372,9 @@ def admin():
         users=users,
         newsletters=newsletters,
         total_rev=total_rev,
-        monthly_revenues=monthly_revenues
+        monthly_revenues=monthly_revenues,
+        low_stock_products=low_stock_products,
+        out_of_stock_products=out_of_stock_products
     )
 
 

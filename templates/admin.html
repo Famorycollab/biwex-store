@@ -31,7 +31,84 @@
       <p><i class="bi bi-envelope"></i> Abonnés</p>
     </div>
   </div>
+    <!-- Stock Alerts -->
+  <div class="admin-section stock-alerts-section">
 
+    <h4>
+      <i class="bi bi-exclamation-triangle-fill"></i>
+      Alertes de stock
+    </h4>
+
+    <div class="stock-alert-summary">
+
+      <div class="stock-alert-card stock-danger">
+        <div>
+          <h3>{{ out_of_stock_products|length }}</h3>
+          <p>Produits épuisés</p>
+        </div>
+        <i class="bi bi-x-circle-fill"></i>
+      </div>
+
+      <div class="stock-alert-card stock-warning">
+        <div>
+          <h3>{{ low_stock_products|length }}</h3>
+          <p>Stocks faibles</p>
+        </div>
+        <i class="bi bi-exclamation-circle-fill"></i>
+      </div>
+
+    </div>
+
+    {% if out_of_stock_products or low_stock_products %}
+
+      <div class="stock-alert-list">
+
+        {% for p in out_of_stock_products %}
+        <div class="stock-alert-item danger-item">
+          <div>
+            <strong>{{ p.name }}</strong>
+            <small>{{ p.category }}</small>
+          </div>
+
+          <span class="stock-status danger-status">
+            <i class="bi bi-x-circle-fill"></i>
+            Rupture de stock
+          </span>
+
+          <strong class="stock-quantity">0 unité</strong>
+        </div>
+        {% endfor %}
+
+        {% for p in low_stock_products %}
+        <div class="stock-alert-item warning-item">
+          <div>
+            <strong>{{ p.name }}</strong>
+            <small>{{ p.category }}</small>
+          </div>
+
+          <span class="stock-status warning-status">
+            <i class="bi bi-exclamation-triangle-fill"></i>
+            Stock faible
+          </span>
+
+          <strong class="stock-quantity">
+            {{ p.stock }} unité(s)
+          </strong>
+        </div>
+        {% endfor %}
+
+      </div>
+
+    {% else %}
+
+      <div class="stock-all-good">
+        <i class="bi bi-check-circle-fill"></i>
+        Tous les produits disposent d'un stock suffisant.
+      </div>
+
+    {% endif %}
+
+  </div>
   <!-- Add Product -->
   <div class="admin-section">
     <h4><i class="bi bi-plus-circle-fill"></i> Ajouter un produit</h4>
