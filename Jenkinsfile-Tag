@@ -276,7 +276,7 @@ Binôme d ingenieurs etudiants :
   - Famory TOURE  (Branche feature/famory-toure)
   - Abdoul TRAORE (Branche feature/abdoul-traore)
 Audience : 3LIG - Module Introduction au DevOps - ISG Sousse 2026/2027
-Enseignante : Mme Zaineb SAKHRAWI
+Enseignante : Wiem Kbaier
 ==============================================================
 """
                     writeFile(file: 'artifacts/release/release-manifest.txt', text: manifest)
