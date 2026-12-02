@@ -21,7 +21,6 @@ pipeline {
         pollSCM('* * * * *')
     }
 
-    // Options générales du pipeline
     options {
         // Ne pas télécharger le code automatiquement au début, on le fait nous-mêmes au Stage 1
         skipDefaultCheckout(true)
