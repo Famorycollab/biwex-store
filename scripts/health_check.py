@@ -1,5 +1,4 @@
 """
-============================================================
  SCRIPT DE HEALTHCHECK — BIWEX STORE
  Auteur : Abdoul TRAORE (a21traore06@gmail.com)
  Compte GitHub : a21traore06-creator
@@ -9,7 +8,6 @@
  pour vérifier la santé du service, le temps de réponse et la
  conformité du payload JSON. Utilisable en conteneur Docker
  et dans les pipelines Jenkins (Build & Smoke sur PR).
-============================================================
 """
 
 import sys
