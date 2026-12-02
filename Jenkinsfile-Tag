@@ -16,6 +16,11 @@ pipeline {
     // Exécuter sur l'agent Jenkins disponible
     agent any
 
+    // Déclenchement automatique : détecte chaque minute les nouveaux tags vX.Y.Z poussés sur GitHub
+    triggers {
+        pollSCM('* * * * *')
+    }
+
     // Paramètre permettant aussi de lancer le build manuellement en saisissant le tag
     parameters {
         string(

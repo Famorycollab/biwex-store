@@ -22,10 +22,11 @@ pipeline {
     // Exécution sur n'importe quel agent ou nœud disponible
     agent any
 
-    // NOTION DU COURS : Déclenchement automatique planifié (Cron Jenkins)
-    // S'exécute chaque nuit à 2h00 sans mobiliser l'équipe pendant la journée
+    // NOTION DU COURS : Déclenchement automatique planifié (Cron Jenkins) + surveillance Git (pollSCM)
+    // S'exécute chaque nuit à 2h00 ET automatiquement dès qu'un changement est poussé sur le dépôt
     triggers {
         cron('H 2 * * *')
+        pollSCM('* * * * *')
     }
 
     // Options générales pour garantir la robustesse du pipeline

@@ -16,6 +16,11 @@ pipeline {
     // Exécuter sur l'agent Jenkins disponible
     agent any
 
+    // Déclenchement automatique : vérifie chaque minute les nouvelles Pull Requests ou mises à jour
+    triggers {
+        pollSCM('* * * * *')
+    }
+
     options {
         // Checkout manuel à l'étape 1
         skipDefaultCheckout(true)

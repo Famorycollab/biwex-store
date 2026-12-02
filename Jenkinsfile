@@ -1,6 +1,5 @@
 //  PIPELINE 2 : BUILD COMPLET SUR PUSH (Branche dev)
-//  Projet : Biwex Store - 3LIG ISG Sousse
-//  Binôme : Famory TOURE & Abdoul TRAORE
+//  
 //
 //  Ce pipeline se lance automatiquement dès qu'un développeur
 //  envoie (push) son code sur la branche "dev".
@@ -16,6 +15,11 @@
 pipeline {
     // Exécuter ce pipeline sur n'importe quel ordinateur ou agent Jenkins disponible
     agent any
+
+    // Déclenchement automatique : vérifie GitHub chaque minute pour détecter tout nouveau push sur dev
+    triggers {
+        pollSCM('* * * * *')
+    }
 
     // Options générales du pipeline
     options {
