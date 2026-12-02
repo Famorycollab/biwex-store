@@ -1,6 +1,6 @@
 #  FICHIER DOCKERFILE - BIWEX STORE
 #  Projet : DevOps 3LIG - ISG Sousse
-#  Binôme : Famory TOURE & Abdoul TRAORE
+#  par : Famory TOURE & Abdoul TRAORE
 #
 #  C'est un Dockerfile "Multi-Stage" (en 2 étapes simples) :
 #  - Étape 1 (builder) : La cuisine où on prépare et installe les outils.
@@ -46,7 +46,7 @@ ENV PATH="/opt/venv/bin:$PATH"
 # Dossier principal de notre application dans le conteneur
 WORKDIR /app
 
-# NOTION CLÉ : On copie UNIQUEMENT le dossier venv prêt de l'étape 1
+# NOTION : On copie UNIQUEMENT le dossier venv prêt de l'étape 1
 # On ne copie pas les outils lourds qui ont servi à compiler
 COPY --from=builder /opt/venv /opt/venv
 

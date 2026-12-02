@@ -1,5 +1,4 @@
 """
-============================================================
  TESTS MÉTIER & VALIDATION DU PANIER — BIWEX STORE
  Auteur  : Famory TOURE (tourefamory5@gmail.com)
  Branche : feature/famory-toure
@@ -13,7 +12,6 @@
    3. Calcul exact du total du panier avec plusieurs articles
    4. Règle de non-dépassement des stocks disponibles
    5. Formatage des montants selon la convention tunisienne (DT)
-============================================================
 """
 
 import unittest
