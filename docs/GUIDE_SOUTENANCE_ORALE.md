@@ -262,7 +262,7 @@ git push origin --delete v1.2.0
 - **Réponse :** Nous avons créé 3 pipelines spécialisés pour répondre exactement aux exigences du cycle de vie DevOps :
   1. `Jenkinsfile-PR` (**Pipeline PR**) : Déclenché lorsqu'un développeur ouvre une PR vers `dev`. Il vérifie que la cible est bien `dev`, build l'image et exécute le smoke test pour autoriser ou refuser la fusion.
   2. `Jenkinsfile` (**Pipeline Dev**) : Déclenché lors d'un push sur `dev`. Il effectue la compilation complète, teste en **parallèle** la compatibilité avec Python 3.11 et Python 3.12, et génère les rapports de build.
-  3. `Jenkinsfile-Tag` (**Pipeline Release**) : Déclenché uniquement lors de la création d'un tag `vX.Y.Z`. Il vérifie la syntaxe SemVer, produit l'image de release officielle et archive le manifeste de livraison scellé.
+  3. `Jenkinsfile-Tag` (**Pipeline Release**) : Vérifie les tags découverts toutes les deux minutes. Il publie une seule fois chaque tag `vX.Y.Z` valide et archive le manifeste de livraison.
   *Pourquoi 3 fichiers ?* Pour respecter le principe de séparation des responsabilités : on ne va pas créer une release officielle à chaque petit commit sur une PR !
 
 ---

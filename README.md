@@ -58,23 +58,25 @@ Nous utilisons le principe **Pipeline-as-Code** : les étapes de Jenkins sont é
 
 | Pipeline | Fichier | Quand il se lance | Ce qu'il fait |
 | :--- | :--- | :--- | :--- |
-| **Pipeline 1 — PR** | `Jenkinsfile-PR` | À la découverte ou à la mise à jour d'une PR vers `dev` (scan Multibranch) | Vérifie que la PR ne va pas vers `main`, construit l'image et lance le smoke test sur le port `5011`. |
-| **Pipeline 2 — Dev** | `Jenkinsfile` | Lorsqu'un changement est détecté sur la branche configurée `dev` (polling SCM chaque minute) | Construit en **parallèle** sur **Python 3.11** et **Python 3.12**, teste sur le port `5002` et sauvegarde les rapports. |
-| **Pipeline 3 — Release** | `Jenkinsfile-Tag` | À la découverte d'un nouveau tag `vX.Y.Z` (scan Multibranch) | Refuse les exécutions qui ne viennent pas d'un tag SemVer, construit l'image finale et crée le fichier `release-manifest.txt`. |
-| **Pipeline 4 — Sécurité** | `Jenkinsfile-Nightly-Security` | Toutes les nuits à 2h (`H 2 * * *`) et lors d'un changement sur la branche SCM configurée (polling chaque minute) | Vérifie la syntaxe du code Python, `requirements.txt`, la sécurité du Dockerfile et la base de données. |
+| **Pipeline 1 — PR** | `Jenkinsfile-PR` | Toutes les 2 minutes pour chaque PR découverte par le Multibranch Pipeline | Vérifie la cible, construit l'image et lance le smoke test sur le port `5011`. |
+| **Pipeline 2 — Dev** | `Jenkinsfile` | Toutes les 2 minutes, même sans changement sur `dev` | Construit en **parallèle** sur **Python 3.11** et **Python 3.12**, teste sur le port `5002` et sauvegarde les rapports. |
+| **Pipeline 3 — Release** | `Jenkinsfile-Tag` | Toutes les 2 minutes pour chaque tag découvert ; les tags déjà publiés sont ignorés | Vérifie le format SemVer, construit une nouvelle release une seule fois par tag et archive `release-manifest.txt`. |
+| **Pipeline 4 — Sécurité** | `Jenkinsfile-Nightly-Security` | Toutes les 2 minutes, même sans changement SCM | Vérifie la syntaxe Python, `requirements.txt`, la sécurité du Dockerfile et la base de données. |
 
 ### Détection automatique dans Jenkins
+
+Chaque Jenkinsfile utilise `cron('H/2 * * * *')` pour programmer des builds toutes les deux minutes, même sans changement. Jenkins décale légèrement l'heure avec `H` pour répartir les exécutions. Les builds ne démarrent que lorsqu'un exécuteur Jenkins est disponible ; comme certains pipelines durent plus de deux minutes, la file d'attente peut augmenter.
 
 Les déclencheurs du Jenkinsfile ne suffisent pas à configurer les jobs Jenkins : chaque job doit aussi pointer vers le dépôt et vers le bon fichier. Utilisez cette configuration :
 
 | Job Jenkins | Type et configuration SCM |
 | :--- | :--- |
-| Dev | **Pipeline from SCM**, branche `*/dev`, Script Path `Jenkinsfile`. Le `pollSCM` du fichier vérifie la branche chaque minute. |
-| PR | **Multibranch Pipeline**, découverte des PR GitHub ciblant `dev`, Script Path `Jenkinsfile-PR`, scan périodique chaque minute (ou webhook GitHub). Le scan découvre les nouvelles PR ; `pollSCM` seul ne le fait pas. |
-| Release | **Multibranch Pipeline séparé**, découverte des tags `v*`, Script Path `Jenkinsfile-Tag`, scan périodique chaque minute (ou webhook GitHub). Le Jenkinsfile rejette toute exécution qui n'est pas issue d'un tag `vX.Y.Z`. |
-| Sécurité | **Pipeline from SCM**, branche à auditer (par exemple `*/dev`), Script Path `Jenkinsfile-Nightly-Security`. Le fichier combine polling chaque minute et exécution nocturne. |
+| Dev | **Pipeline from SCM**, branche `*/dev`, Script Path `Jenkinsfile`. |
+| PR | **Multibranch Pipeline**, découverte des PR GitHub ciblant `dev`, Script Path `Jenkinsfile-PR`. Configurez aussi un scan périodique toutes les 2 minutes (ou un webhook) pour découvrir les nouvelles PR. |
+| Release | **Multibranch Pipeline séparé**, découverte des tags `v*`, Script Path `Jenkinsfile-Tag`. Configurez aussi un scan périodique toutes les 2 minutes (ou un webhook) ; les publications déjà réussies sont ignorées par le Jenkinsfile. |
+| Sécurité | **Pipeline from SCM**, branche à auditer (par exemple `*/dev`), Script Path `Jenkinsfile-Nightly-Security`. |
 
-Configurez l'URL du dépôt et les identifiants GitHub dans Jenkins. Faites une première exécution manuelle des jobs Pipeline pour enregistrer leurs déclencheurs ; pour PR et tags, activez le scan Multibranch ou un webhook afin que Jenkins découvre aussi les nouveaux éléments.
+Configurez l'URL du dépôt et les identifiants GitHub dans Jenkins. Faites une première exécution manuelle de chaque job Pipeline pour enregistrer les déclencheurs ; pour PR et tags, activez aussi le scan Multibranch ou un webhook. Les exécutions répétées peuvent encombrer la file Jenkins : surveillez la capacité des agents et l'historique des builds.
 
 Chaque pipeline suit les **6 stages** du sujet :  
 `1. Checkout` → `2. Setup` → `3. Build Docker` → `4. Run Docker` → `5. Smoke Test` → `6. Archive Artifacts` + nettoyage automatique du conteneur de test à la fin (`post { always }`), tout en gardant le cache Docker pour que les prochains builds soient rapides (~30 secondes).

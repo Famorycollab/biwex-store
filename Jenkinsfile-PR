@@ -16,9 +16,9 @@ pipeline {
     // Exécuter sur l'agent Jenkins disponible
     agent any
 
-    // Déclenchement automatique : vérifie chaque minute les nouvelles Pull Requests ou mises à jour
+    // Exécute chaque PR découverte toutes les deux minutes, même sans changement.
     triggers {
-        pollSCM('* * * * *')
+        cron('H/2 * * * *')
     }
 
     options {
