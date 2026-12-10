@@ -1,9 +1,7 @@
-// ============================================================
 //  PIPELINE 1 : BUILD & SMOKE SUR PULL REQUEST (PR)
 //  Projet : Biwex Store - 3LIG ISG Sousse
 //  Binôme : Famory TOURE & Abdoul TRAORE
 //
-//  EXPLICATION SIMPLE POUR LA PROFESSEURE :
 //  Ce pipeline sert de contrôle de sécurité à l'entrée.
 //  Dès qu'un développeur propose une Pull Request vers "dev",
 //  Jenkins teste le code automatiquement avant d'autoriser la fusion :
@@ -13,11 +11,15 @@
 //  4. Run Docker    : Lancer l'application dans un conteneur de test
 //  5. Smoke Test    : Tester si le site répond HTTP 200
 //  6. Archive       : Archiver les preuves et décider si le merge est autorisé
-// ============================================================
 
 pipeline {
     // Exécuter sur l'agent Jenkins disponible
     agent any
+
+    // Déclenchement automatique : vérifie chaque minute les nouvelles Pull Requests ou mises à jour
+    triggers {
+        pollSCM('* * * * *')
+    }
 
     options {
         // Checkout manuel à l'étape 1
@@ -45,10 +47,8 @@ pipeline {
 
     stages {
 
-        // ======================================================
         // STAGE 1 : CHECKOUT
         // But : Récupérer le code de la branche proposée dans la PR
-        // ======================================================
         stage('1 - Checkout') {
             steps {
                 echo '=== STAGE 1 : Téléchargement du code de la Pull Request ==='
@@ -61,11 +61,9 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 2 : SETUP & VALIDATION DE LA BRANCHE CIBLE
         // But : Règle DevOps : interdire toute PR directement vers main !
         // Une PR doit OBLIGATOIREMENT cibler "dev".
-        // ======================================================
         stage('2 - Setup') {
             steps {
                 echo '=== STAGE 2 : Vérification de la cible de la PR et des fichiers ==='
@@ -116,10 +114,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 3 : BUILD DOCKER (Construction de l'image PR)
         // But : Vérifier que le nouveau code compile bien dans Docker
-        // ======================================================
         stage('3 - Build Docker') {
             steps {
                 echo '=== STAGE 3 : Construction de l image de test de la PR ==='
@@ -142,10 +138,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 4 : RUN DOCKER (Démarrage conteneur de test)
         // But : Démarrer un conteneur temporaire pour tester l'application
-        // ======================================================
         stage('4 - Run Docker') {
             steps {
                 echo '=== STAGE 4 : Démarrage du conteneur de test PR ==='
@@ -176,10 +170,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 5 : SMOKE TEST (Contrôle d'acceptation)
         // But : Envoyer une requête HTTP pour valider le bon fonctionnement
-        // ======================================================
         stage('5 - Smoke Test') {
             steps {
                 echo '=== STAGE 5 : Exécution du Smoke Test pour la PR ==='
@@ -195,7 +187,9 @@ pipeline {
 
                                 REM Lancer le test smoke a l'interieur du conteneur
                                 "%DOCKER_CMD%" exec %CONTAINER_NAME% python /app/scripts/smoke_test.py http://127.0.0.1:5000/ > artifacts\\smoke-test.txt 2>&1
+                                set "SMOKE_CODE=%ERRORLEVEL%"
                                 type artifacts\\smoke-test.txt
+                                exit /b %SMOKE_CODE%
                             '''
                         }
 
@@ -215,10 +209,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 6 : ARCHIVE ARTIFACTS (Décision de fusion)
         // But : Générer le rapport officiel indiquant si le merge est autorisé
-        // ======================================================
         stage('6 - Archive Artifacts') {
             steps {
                 echo '=== STAGE 6 : Archivage du rapport de décision de la PR ==='
@@ -269,9 +261,7 @@ Module DevOps 3LIG - ISG Sousse 2026/2027
         }
     }
 
-    // ======================================================
     // NETTOYAGE POST-BUILD
-    // ======================================================
     post {
         always {
             echo '=== Nettoyage du conteneur de test de la PR ==='
