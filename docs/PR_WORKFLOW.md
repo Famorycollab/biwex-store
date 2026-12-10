@@ -20,7 +20,9 @@ Pour respecter la consigne de gestion stricte des branches imposée par l'enseig
 
 ## 🚦 Fonctionnement du Pipeline 1 (`Jenkinsfile-PR`)
 
-Dès l'ouverture ou la mise à jour d'une Pull Request ciblant `dev`, Jenkins déclenche automatiquement le pipeline de validation :
+Chaque Pull Request découverte est reconstruite toutes les deux minutes, même sans nouveau commit, si le job Multibranch est correctement configuré :
+
+Configurez le job Jenkins en **Multibranch Pipeline** pour découvrir les Pull Requests ciblant `dev`, puis activez **Scan Multibranch Pipeline Triggers → Periodically if not otherwise run** toutes les deux minutes (ou configurez un webhook GitHub). Ce scan découvre les nouvelles PR ; le déclencheur cron du Jenkinsfile relance ensuite chaque PR découverte toutes les deux minutes.
 
 ```mermaid
 flowchart LR

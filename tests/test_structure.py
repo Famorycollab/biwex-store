@@ -1,11 +1,9 @@
 """
-============================================================
  TESTS DE SYNTAXE & CONFIGURATION — BIWEX STORE
  Auteur : Famory TOURE (famorytoure5@gmail.com)
  Branche : feature/famory-toure
  
  Teste la validité des fichiers clés sans dépendance externe.
-============================================================
 """
 
 import unittest

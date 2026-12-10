@@ -262,7 +262,7 @@ git push origin --delete v1.2.0
 - **Réponse :** Nous avons créé 3 pipelines spécialisés pour répondre exactement aux exigences du cycle de vie DevOps :
   1. `Jenkinsfile-PR` (**Pipeline PR**) : Déclenché lorsqu'un développeur ouvre une PR vers `dev`. Il vérifie que la cible est bien `dev`, build l'image et exécute le smoke test pour autoriser ou refuser la fusion.
   2. `Jenkinsfile` (**Pipeline Dev**) : Déclenché lors d'un push sur `dev`. Il effectue la compilation complète, teste en **parallèle** la compatibilité avec Python 3.11 et Python 3.12, et génère les rapports de build.
-  3. `Jenkinsfile-Tag` (**Pipeline Release**) : Déclenché uniquement lors de la création d'un tag `vX.Y.Z`. Il vérifie la syntaxe SemVer, produit l'image de release officielle et archive le manifeste de livraison scellé.
+  3. `Jenkinsfile-Tag` (**Pipeline Release**) : Vérifie les tags découverts toutes les deux minutes. Il publie une seule fois chaque tag `vX.Y.Z` valide et archive le manifeste de livraison.
   *Pourquoi 3 fichiers ?* Pour respecter le principe de séparation des responsabilités : on ne va pas créer une release officielle à chaque petit commit sur une PR !
 
 ---
@@ -392,12 +392,13 @@ Voici le découpage exact de votre présentation orale pour être parfaitement s
 
 | Temps | Intervenant | Contenu de la présentation | Support / Écran à montrer |
 | :--- | :--- | :--- | :--- |
-| **00:00 - 01:30** | **Famory** | • Salutations et présentation du binôme (3LIG ISG Sousse).<br>• Présentation de l'application **Biwex Store** (Flask, e-commerce, catalogue 32 produits, panier, API REST).<br>• Présentation de la stratégie Git : les 3 niveaux de branches (`main` protégée, `dev` d'intégration, branches `feature`). | Diapositive d'accueil + Schéma de l'architecture Git. |
+| **00:00 - 01:30** | **Famory** | • Salutations et présentation du binôme (3LIG ISG Sousse).<br>• Présentation de l'application **Biwex Store** (Flask, e-commerce, catalogue 38 produits, panier, API REST).<br>• Présentation de la stratégie Git : les 3 niveaux de branches (`main` protégée, `dev` d'intégration, branches `feature`). | Diapositive d'accueil + Schéma de l'architecture Git. |
 | **01:30 - 03:00** | **Abdoul** | • Présentation du **Dockerfile Multi-Stage** : expliquer pourquoi on a séparé *Builder* et *Runtime* (gain de taille de 800 Mo à 60 Mo).<br>• Explication de la sécurité avec l'utilisateur non-root (`appuser`).<br>• Présentation du **Pipeline 1 (PR)** qui empêche de fusionner sans tests. | Diapositive Dockerfile + Page GitHub avec les 2 branches de feature. |
-| **03:00 - 05:30** | **Famory** | • **Démonstration en direct sur Jenkins :** Ouvrir le **Pipeline 2 (Dev)**.<br>• Montrer les 6 stages demandés par le sujet.<br>• Insister sur la **parallélisation** au Stage 3 (build simultané Python 3.11 et Python 3.12).<br>• Montrer les artefacts archivés (`pipeline-report.txt`). | Écran Jenkins en direct sur `http://localhost:8083`. |
-| **05:30 - 07:30** | **Abdoul** | • Démonstration du **Pipeline 3 (Release Tag)** : expliquer le Versioning Sémantique (`v1.2.0`).<br>• **Démonstration FAILED vs PASSED** : montrer comment Jenkins détecte l'erreur et protège la production. | Écran Jenkins (Stage rouge puis vert). |
-| **07:30 - 09:00** | **Famory & Abdoul** | • Lancement du conteneur en direct.<br>• Ouverture du site web dans le navigateur (`http://localhost:5000`).<br>• Démonstration de l'endpoint de métriques en direct : `http://localhost:5000/health`. | Navigateur web avec Biwex Store et JSON de santé. |
-| **09:00 - 10:00** | **Famory & Abdoul** | • Conclusion : rappel des bénéfices du DevOps (zéro interruption de service, rapidité de livraison, sécurité).<br>• Remerciements à Mme SAKHRAWI et ouverture de la session de questions. | Diapositive finale avec contacts GitHub et remerciements. |
+| **03:00 - 05:00** | **Famory** | • **Démonstration en direct sur Jenkins :** Ouvrir le **Pipeline 2 (Dev)**.<br>• Montrer les 6 stages demandés par le sujet.<br>• Insister sur la **parallélisation** au Stage 3 (build simultané Python 3.11 et Python 3.12).<br>• Montrer les artefacts archivés (`pipeline-report.txt`). | Écran Jenkins en direct sur `http://localhost:8083`. |
+| **05:00 - 06:45** | **Abdoul** | • Démonstration du **Pipeline 3 (Release Tag)** : expliquer le Versioning Sémantique (`v1.6.0`).<br>• **Démonstration FAILED vs PASSED** : montrer comment Jenkins détecte l'erreur et protège la production. | Écran Jenkins (Stage rouge puis vert). |
+| **06:45 - 08:00** | **Famory** | • **Le 4ème Pipeline — DevSecOps Nightly :** Présenter `Jenkinsfile-Nightly-Security`.<br>• Expliquer les 4 audits : analyse statique AST, scan de conformité `requirements.txt`, sécurité conteneur Dockerfile et intégrité SQLite (38 produits).<br>• Montrer le rapport d'audit archivé (`security-audit-report.txt`). | Écran Jenkins (Pipeline Nightly) + Diapositive 10. |
+| **08:00 - 09:15** | **Famory & Abdoul** | • Lancement du conteneur en direct.<br>• Ouverture du site web dans le navigateur (`http://localhost:5000`).<br>• Démonstration de l'endpoint de métriques en direct : `http://localhost:5000/health`. | Navigateur web avec Biwex Store et JSON de santé. |
+| **09:15 - 10:00** | **Famory & Abdoul** | • Conclusion : rappel des bénéfices du DevOps & DevSecOps (zéro interruption de service, rapidité de livraison, sécurité continue).<br>• Remerciements à Mme SAKHRAWI et ouverture de la session de questions. | Diapositive finale avec contacts GitHub et remerciements. |
 
 ---
 

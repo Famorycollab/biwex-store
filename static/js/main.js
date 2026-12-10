@@ -120,7 +120,7 @@ function initFlashCountdown() {
   // Cible : dans 2 jours, 14 heures, 35 minutes
   const now = new Date().getTime();
   let targetDate = localStorage.getItem('biwex_flash_end');
-  
+
   if (!targetDate || parseInt(targetDate) <= now) {
     targetDate = now + (2 * 24 * 60 * 60 * 1000) + (14 * 60 * 60 * 1000);
     localStorage.setItem('biwex_flash_end', targetDate);
@@ -157,7 +157,7 @@ function initFlashCountdown() {
 
 // ── AU CHARGEMENT DU DOM ─────────────────────────────────────
 document.addEventListener('DOMContentLoaded', function () {
-  
+
   // Démarrer le compte à rebours Ventes Flash
   initFlashCountdown();
 

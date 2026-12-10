@@ -1,10 +1,8 @@
-# ============================================================
 #  FICHIER DOCKER COMPOSE — BIWEX STORE
 #  Auteurs : Abdoul TRAORE & Famory TOURE
 #  Branche : feature/abdoul-traore
 #  Audience : 3LIG - Introduction au DevOps (ISG Sousse)
 #
-#  NOTION DU COURS À EXPLIQUER À LA PROFESSEURE :
 #  Docker Compose permet de gérer une architecture multi-conteneurs
 #  (micro-services). Au lieu de taper plusieurs commandes "docker run",
 #  une seule commande suffit :
@@ -12,7 +10,6 @@
 #  Cela démarre en même temps :
 #     1. Le site web Flask (Gunicorn)
 #     2. La base de données PostgreSQL de production
-# ============================================================
 
 version: '3.8'
 
