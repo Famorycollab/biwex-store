@@ -1,26 +1,29 @@
-# Biwex Store — Projet DevOps (CI/CD)
+# 🛒 Biwex Store
+### Plateforme e-commerce et chaîne DevOps automatisée
 
-**Établissement :** ISG Sousse — 3 LIG  
-**Année universitaire :** 2026 – 2027  
-**Enseignante :** Mme Zaineb SAKHRAWI  
-**Binôme :** Famory TOURÉ & Abdoul TRAORÉ  
+> **Projet académique DevOps** · ISG Sousse — 3 LIG · 2026–2027
+>
+> **Réalisé par :** Famory TOURÉ & Abdoul TRAORÉ
 
 ---
 
-## 1. Présentation du projet
+## 1. Présentation
 
-**Biwex Store** est un site e-commerce de matériel informatique développé en **Python (Flask)** avec une base de données SQLite gérée par **SQLAlchemy**.
+**Biwex Store** est une application e-commerce de matériel informatique développée avec **Python, Flask et SQLAlchemy**, et une base de données **SQLite**.
 
-Dans ce projet, nous avons mis en place une chaîne **CI/CD** (Intégration Continue et Livraison Continue) autour de cette application avec les outils vus en cours : **Git/GitHub**, **Jenkins** et **Docker**.
+Le dépôt met en œuvre une chaîne **CI/CD** avec **GitHub, Jenkins et Docker** afin d’automatiser la validation du code, les tests de l’application, les contrôles de sécurité et la préparation des versions.
 
-### Ce que fait l'application
+```text
+Pull Request → validation Jenkins → intégration sur dev → release par tag
+```
+
+### Fonctionnalités de l’application
+
 * **Catalogue :** 38 produits classés en 7 catégories (Smartphones, PC Portables, Audio, Gaming, TV, Tablettes, Accessoires), affichés par pages de 12 articles.
 * **Recherche et filtres :** recherche par mot-clé et tri par catégorie.
-* **Panier :** ajout d'articles, calcul automatique du total et simulation de commande.
-* **Comptes utilisateurs :** inscription, connexion et espace admin avec mots de passe hachés.
-* **Routes utiles pour le DevOps :**
-  * `/api/products` : renvoie la liste des produits au format JSON.
-  * `/health` : vérifie que le serveur et la base de données répondent bien (renvoie un code HTTP 200).
+* **Parcours d’achat :** panier, calcul du total et simulation de commande.
+* **Comptes :** inscription, connexion et espace d’administration avec mots de passe hachés.
+* **Supervision :** `/health` vérifie la disponibilité de l’application ; `/api/products` expose le catalogue au format JSON.
 
 ---
 
