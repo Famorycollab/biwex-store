@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+
+{% block title %}Comparer les produits - Biwex Store{% endblock %}
+
+{% block content %}
+
+<section class="compare-page">
+
+    <div class="compare-header">
+        <div>
+            <h1><i class="bi bi-arrow-left-right"></i> Comparaison des produits</h1>
+            <p>Comparez les caractéristiques de vos produits préférés.</p>
+        </div>
+
+        {% if products %}
+        <form action="{{ url_for('clear_compare') }}" method="post">
+            <button type="submit" class="btn-clear-compare">
+                <i class="bi bi-trash"></i> Tout supprimer
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    {% if products %}
+
+    <div class="compare-info">
+        <i class="bi bi-info-circle"></i>
+        Vous pouvez comparer jusqu'à 3 produits simultanément.
+        <strong>{{ products|length }}/3 produits sélectionnés</strong>
+    </div>
+
+    <div class="compare-table-wrapper">
+
+        <table class="compare-table">
+
+            <thead>
+                <tr>
+                    <th class="compare-label">Caractéristiques</th>
+
+                    {% for p in products %}
+                    <th class="compare-product-heading">
+                        <div class="compare-product-image">
+                            <img
+                                src="{{ p.image if p.image else url_for('product_placeholder', id=p.id) }}"
+                                alt="{{ p.name }}"
+                            >
+                        </div>
+
+                        <h3>{{ p.name }}</h3>
+
+                        <a href="{{ url_for('product', id=p.id) }}"
+                           class="compare-details-link">
+                            Voir le produit
+                        </a>
+                    </th>
+                    {% endfor %}
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td class="compare-label">Prix</td>
+                    {% for p in products %}
+                    <td class="compare-price">
+                        {{ p.price|format_dt }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td class="compare-label">Catégorie</td>
+                    {% for p in products %}
+                    <td>{{ p.category or 'Non renseignée' }}</td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td class="compare-label">Note moyenne</td>
+                    {% for p in products %}
+                    <td>
+                        <span class="compare-rating">
+                            <i class="bi bi-star-fill"></i>
+                            {{ p.rating }}/5
+                        </span>
+                        <small>({{ p.review_count }} avis)</small>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td class="compare-label">Disponibilité</td>
+                    {% for p in products %}
+                    <td>
+                        {% if p.stock > 0 %}
+                        <span class="compare-stock available">
+                            <i class="bi bi-check-circle-fill"></i>
+                            En stock ({{ p.stock }})
+                        </span>
+                        {% else %}
+                        <span class="compare-stock unavailable">
+                            <i class="bi bi-x-circle-fill"></i>
+                            Rupture de stock
+                        </span>
+                        {% endif %}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td class="compare-label">Description</td>
+                    {% for p in products %}
+                    <td class="compare-description">
+                        {{ p.description or 'Aucune description disponible.' }}
+                    </td>
+                    {% endfor %}
+                </tr>
+
+                <tr>
+                    <td class="compare-label">Action</td>
+
+                    {% for p in products %}
+                    <td>
+                        <div class="compare-actions">
+
+                            {% if p.stock > 0 %}
+                            <form action="{{ url_for('add_to_cart', id=p.id) }}"
+                                  method="post">
+                                <input type="hidden" name="qty" value="1">
+
+                                <button type="submit" class="compare-cart-btn">
+                                    <i class="bi bi-cart-plus"></i>
+                                    Ajouter au panier
+                                </button>
+                            </form>
+                            {% endif %}
+
+                            <form action="{{ url_for('remove_from_compare', id=p.id) }}"
+                                  method="post">
+                                <button type="submit" class="compare-remove-btn">
+                                    <i class="bi bi-trash"></i>
+                                    Retirer
+                                </button>
+                            </form>
+
+                        </div>
+                    </td>
+                    {% endfor %}
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    <div class="compare-footer">
+        <a href="{{ url_for('index') }}" class="btn-back-shop">
+            <i class="bi bi-arrow-left"></i>
+            Continuer mes achats
+        </a>
+    </div>
+
+    {% else %}
+
+    <div class="compare-empty">
+        <div class="compare-empty-icon">
+            <i class="bi bi-arrow-left-right"></i>
+        </div>
+
+        <h2>Aucun produit à comparer</h2>
+
+        <p>
+            Vous n'avez pas encore ajouté de produits à votre comparaison.
+            Parcourez notre catalogue et sélectionnez vos produits préférés.
+        </p>
+
+        <a href="{{ url_for('index') }}" class="btn-back-shop">
+            <i class="bi bi-shop"></i>
+            Découvrir nos produits
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

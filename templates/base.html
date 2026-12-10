@@ -39,6 +39,10 @@
         {% endif %}
         <a href="/profile" class="top-link"><i class="bi bi-box-seam"></i> Suivi de commande</a>
         <a href="/wishlist" class="top-link"><i class="bi bi-heart"></i> Favoris</a>
+        <a href="/compare" class="top-link">
+  <i class="bi bi-arrow-left-right"></i>
+  Comparer ({{ global_compare_count }})
+</a>
         <a href="https://wa.me/{{ WHATSAPP_NUMBER }}?text=Bonjour%20Biwex,%20j'ai%20besoin%20d'aide" target="_blank"
           class="top-link wa-top"><i class="bi bi-whatsapp"></i> Aide WhatsApp</a>
       </div>
@@ -103,6 +107,10 @@
           <div class="user-dropdown-menu">
             <a href="/profile"><i class="bi bi-person"></i> Mon Profil & Commandes</a>
             <a href="/wishlist"><i class="bi bi-heart"></i> Ma Liste d'envies</a>
+            <a href="/compare">
+  <i class="bi bi-arrow-left-right"></i>
+  Mes comparaisons ({{ global_compare_count }})
+</a>
             {% if current_user.is_admin %}
             <a href="/admin" style="color:var(--mytek-red);"><i class="bi bi-gear-fill"></i> Panneau
               d'administration</a>
@@ -266,6 +274,12 @@
         {% if current_user.is_authenticated %}
         <li><a href="/profile"><i class="bi bi-person"></i> Mon Profil ({{ current_user.username }})</a></li>
         <li><a href="/wishlist"><i class="bi bi-heart"></i> Mes Favoris</a></li>
+        <li>
+  <a href="/compare">
+    <i class="bi bi-arrow-left-right"></i>
+    Comparer ({{ global_compare_count }})
+  </a>
+</li>
         {% if current_user.is_admin %}
         <li><a href="/admin" style="color:var(--mytek-red);"><i class="bi bi-gear-fill"></i> Panneau Admin</a></li>
         {% endif %}
