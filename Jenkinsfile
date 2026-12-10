@@ -16,9 +16,9 @@ pipeline {
     // Exécuter ce pipeline sur n'importe quel ordinateur ou agent Jenkins disponible
     agent any
 
-    // Déclenchement automatique : vérifie GitHub chaque minute pour détecter tout nouveau push sur dev
+    // Exécute le pipeline toutes les deux minutes, même sans changement SCM.
     triggers {
-        pollSCM('* * * * *')
+        cron('H/2 * * * *')
     }
 
     options {
