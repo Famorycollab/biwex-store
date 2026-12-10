@@ -67,7 +67,6 @@ from functools import wraps
 
 # os : accès aux variables d'environnement
 import os
-from urllib.parse import urlsplit
 
 
 # ═══════════════════════════════════════════════════════════════
@@ -785,30 +784,24 @@ def add_review(id):
 @app.route('/wishlist/toggle/<int:id>', methods=['POST'])
 @login_required
 def toggle_wishlist(id):
-    """Ajoute ou retire un produit de la wishlist puis revient à la page d'origine."""
+    """
+    Ajoute ou retire un produit de la wishlist (toggle).
+    Appelé en AJAX depuis le frontend (retourne du JSON).
+
+    Returns :
+        JSON : {"status": "added"} ou {"status": "removed"}
+    """
     Product.query.get_or_404(id)
     existing = Wishlist.query.filter_by(user_id=current_user.id, product_id=id).first()
     if existing:
         db.session.delete(existing)
         db.session.commit()
-        flash('Produit retiré de vos favoris.', 'info')
+        return jsonify({'status': 'removed'})
     else:
         w = Wishlist(user_id=current_user.id, product_id=id)
         db.session.add(w)
         db.session.commit()
-        flash('Produit ajouté à vos favoris.', 'success')
-
-    next_url = request.form.get('next', '')
-    parsed_next_url = urlsplit(next_url)
-    if (
-        parsed_next_url.scheme == ''
-        and parsed_next_url.netloc == ''
-        and parsed_next_url.path.startswith('/')
-        and not parsed_next_url.path.startswith('//')
-        and '\\' not in parsed_next_url.path
-    ):
-        return redirect(next_url)
-    return redirect(url_for('wishlist'))
+        return jsonify({'status': 'added'})
 
 
 @app.route('/wishlist')
@@ -1052,7 +1045,8 @@ def cart():
 def add_to_cart(id):
     """
     Ajoute un produit au panier (POST).
-    Redirige vers la page précédente avec un message flash.
+    Supporte les requêtes AJAX (retourne du JSON) et les
+    requêtes classiques (redirige avec un message flash).
 
     La quantité est ajoutée à la quantité existante dans le panier,
     mais ne peut pas dépasser le stock disponible.
@@ -1062,6 +1056,8 @@ def add_to_cart(id):
 
     # Vérification du stock
     if p.stock <= 0:
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+            return jsonify({'status': 'error', 'message': 'Ce produit est en rupture de stock.'}), 400
         flash('Ce produit est en rupture de stock.', 'danger')
         return redirect(request.referrer or url_for('index'))
 
@@ -1071,6 +1067,11 @@ def add_to_cart(id):
     new_qty = min(current_qty + qty, p.stock)  # Ne pas dépasser le stock
     cart[str(id)] = new_qty
     session['cart'] = cart
+
+    # Réponse AJAX ou redirection classique
+    if request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+        total_count = sum(cart.values())
+        return jsonify({'status': 'ok', 'count': total_count})
 
     flash('Produit ajouté au panier ! 🛒', 'success')
     return redirect(request.referrer or url_for('index'))
@@ -1368,7 +1369,7 @@ def edit_product(id):
     return redirect(url_for('admin'))
 
 
-@app.route('/admin/product/delete/<int:id>', methods=['POST'])
+@app.route('/admin/product/delete/<int:id>')
 @login_required
 @admin_required
 def delete_product(id):
