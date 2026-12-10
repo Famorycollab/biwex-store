@@ -1,29 +1,29 @@
 """
 
-               DATABASE.PY — BIWEX STORE                     
-                                                              
-  Définition des MODÈLES de données (ORM SQLAlchemy)         
-                                                              
-  Qu'est-ce qu'un ORM ?                                      
-    ORM = Object-Relational Mapping                          
-    → Au lieu d'écrire du SQL brut, on manipule des objets    
-      Python qui représentent les tables de la base.          
-    → SQLAlchemy traduit automatiquement en requêtes SQL.     
-                                                              
-  Exemple : User.query.filter_by(email='x').first()          
-            → SELECT * FROM user WHERE email='x' LIMIT 1     
-                                                              
-  Modèles définis ici :                                      
-    1. User       — Utilisateurs (clients + admins)          
-    2. Product    — Produits du catalogue                     
-    3. Order      — Commandes des clients                    
-    4. OrderItem  — Ligne de détail d'une commande           
-    5. Review     — Avis et notes sur les produits           
-    6. Wishlist   — Liste de souhaits par utilisateur       
-    7. Newsletter — Emails inscrits à la newsletter          
-                                                              
-  Auteurs : Famory TOURE & Abdoul TRAORE                     
-  Projet  : DevOps 3LIG — ISG Sousse 2026/2027              
+               DATABASE.PY — BIWEX STORE
+
+  Définition des MODÈLES de données (ORM SQLAlchemy)
+
+  Qu'est-ce qu'un ORM ?
+    ORM = Object-Relational Mapping
+    → Au lieu d'écrire du SQL brut, on manipule des objets
+      Python qui représentent les tables de la base.
+    → SQLAlchemy traduit automatiquement en requêtes SQL.
+
+  Exemple : User.query.filter_by(email='x').first()
+            → SELECT * FROM user WHERE email='x' LIMIT 1
+
+  Modèles définis ici :
+    1. User       — Utilisateurs (clients + admins)
+    2. Product    — Produits du catalogue
+    3. Order      — Commandes des clients
+    4. OrderItem  — Ligne de détail d'une commande
+    5. Review     — Avis et notes sur les produits
+    6. Wishlist   — Liste de souhaits par utilisateur
+    7. Newsletter — Emails inscrits à la newsletter
+
+  Auteurs : Famory TOURE & Abdoul TRAORE
+  Projet  : DevOps 3LIG — ISG Sousse 2026/2027
 """
 
 # ── IMPORTS ──────────────────────────────────────────────────────
