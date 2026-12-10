@@ -482,19 +482,6 @@ button, input, select, textarea {
   cursor: pointer;
 }
 
-.mobile-menu-checkbox {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-}
-
-.mobile-menu-checkbox:focus-visible + .mobile-drawer {
-  outline: 2px solid var(--mytek-red);
-}
-
 /* ── BARRE NAVIGATION RAYONS STYLE MYTEK ── */
 .nav-mytek {
   background: var(--mytek-dark);
@@ -2299,8 +2286,11 @@ button, input, select, textarea {
 }
 
 .specs-tab-content {
+  display: none;
+}
+
+.specs-tab-content.active {
   display: block;
-  margin-bottom: 24px;
 }
 
 .specs-table-title {
@@ -2911,7 +2901,7 @@ button, input, select, textarea {
   overflow-y: auto;
 }
 
-.mobile-menu-checkbox:checked ~ .mobile-drawer {
+.mobile-drawer.open {
   left: 0;
 }
 
@@ -2930,7 +2920,6 @@ button, input, select, textarea {
   color: #fff;
   font-size: 20px;
   cursor: pointer;
-  display: inline-flex;
 }
 
 .drawer-content {
@@ -2968,7 +2957,7 @@ button, input, select, textarea {
   z-index: 1999;
 }
 
-.mobile-menu-checkbox:checked ~ .drawer-overlay {
+.drawer-overlay.open {
   display: block;
 }
 

@@ -21,6 +21,36 @@
           <img src="/static/img/products/iphone_15_pro.jpg" class="slide-float-img" alt="Smartphones Promo">
         </div>
 
+        <!-- Slide 2 : Laptops & Gaming -->
+        <div class="slide slide-mytek-2">
+          <div class="slide-badge-mytek">💻 ESPACE INFORMATIQUE & GAMER</div>
+          <h2 class="slide-title">PC Portables & Ultrabooks</h2>
+          <p class="slide-subtitle">MacBook Pro M3, Dell XPS, HP Omen & Asus ROG. Puissance professionnelle et gaming sans limite.</p>
+          <div class="slide-price-tag">Jusqu'à <strong>-500 DT</strong> de remise</div>
+          <a href="/?category=Laptops" class="slide-mytek-btn">VOIR LES PC PORTABLES <i class="bi bi-arrow-right-short"></i></a>
+          <img src="/static/img/products/macbook_pro_m3.jpg" class="slide-float-img" alt="PC Portables">
+        </div>
+
+        <!-- Slide 3 : Audio & TV -->
+        <div class="slide slide-mytek-3">
+          <div class="slide-badge-mytek">🎧 SON & IMAGE ULTRA HD</div>
+          <h2 class="slide-title">TV 4K & Casques Sans Fil</h2>
+          <p class="slide-subtitle">Sony WH-1000XM5, AirPods Pro 2, TV Samsung QLED & LG OLED au meilleur prix de Tunisie.</p>
+          <div class="slide-price-tag">Livraison <strong>GRATUITE</strong> 24/48H</div>
+          <a href="/?category=Audio" class="slide-mytek-btn">PROFITER DES BONS PLANS <i class="bi bi-arrow-right-short"></i></a>
+          <img src="/static/img/products/sony_wh1000xm5.jpg" class="slide-float-img" alt="Audio & TV">
+        </div>
+
+      </div>
+
+      <!-- Contrôles du Slider -->
+      <button class="slider-arrow slider-prev" onclick="changeSlide(-1)" aria-label="Précédent"><i class="bi bi-chevron-left"></i></button>
+      <button class="slider-arrow slider-next" onclick="changeSlide(1)" aria-label="Suivant"><i class="bi bi-chevron-right"></i></button>
+
+      <div class="slider-dots">
+        <button class="dot active" onclick="goSlide(0)" aria-label="Slide 1"></button>
+        <button class="dot" onclick="goSlide(1)" aria-label="Slide 2"></button>
+        <button class="dot" onclick="goSlide(2)" aria-label="Slide 3"></button>
       </div>
     </div>
 
@@ -49,7 +79,7 @@
 
   </section>
 
-  <!-- Section VENTES FLASH Style MyTek -->
+  <!-- Section VENTES FLASH Style MyTek avec Compte à Rebours -->
   {% if flash_products %}
   <section class="flash-deals-section" id="ventes-flash">
     <div class="flash-deals-header">
@@ -57,7 +87,18 @@
         <span class="flash-flame">⚡</span>
         <h2>VENTES FLASH & BONS PLANS DU MOMENT</h2>
       </div>
-      <span class="countdown-label">Offres à durée limitée</span>
+      <div class="flash-countdown-wrap">
+        <span class="countdown-label">FIN DE L'OFFRE DANS :</span>
+        <div class="flash-timer" id="flashTimer">
+          <div class="timer-box"><span id="days">02</span><small>Jours</small></div>
+          <span class="timer-sep">:</span>
+          <div class="timer-box"><span id="hours">14</span><small>Heures</small></div>
+          <span class="timer-sep">:</span>
+          <div class="timer-box"><span id="mins">35</span><small>Min</small></div>
+          <span class="timer-sep">:</span>
+          <div class="timer-box"><span id="secs">48</span><small>Sec</small></div>
+        </div>
+      </div>
     </div>
 
     <!-- Grille Ventes Flash -->
@@ -76,17 +117,14 @@
         </div>
 
         {% if current_user.is_authenticated %}
-        <form action="{{ url_for('toggle_wishlist', id=p.id) }}" method="post">
-          <input type="hidden" name="next" value="{{ request.full_path }}">
-          <button class="wishlist-btn-mytek {% if p.id in wishlist_ids %}active{% endif %}" type="submit" title="Favoris">
-            <i class="bi bi-heart-fill"></i>
-          </button>
-        </form>
+        <button class="wishlist-btn-mytek {% if p.id in wishlist_ids %}active{% endif %}" onclick="toggleWishlist({{ p.id }}, event)" title="Favoris">
+          <i class="bi bi-heart-fill"></i>
+        </button>
         {% endif %}
 
         <!-- Image Produit -->
         <a href="/product/{{ p.id }}" class="card-img-link">
-          <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" class="card-prod-img" referrerpolicy="no-referrer">
+          <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" class="card-prod-img" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/placeholder/{{ p.id }}';">
         </a>
 
         <!-- Infos Produit -->
@@ -237,7 +275,7 @@
           <div class="filter-group">
             <label class="filter-group-label">Disponibilité</label>
             <label class="custom-checkbox-wrap">
-              <input type="checkbox" name="in_stock" value="1" {% if in_stock == '1' %}checked{% endif %}>
+              <input type="checkbox" name="in_stock" value="1" {% if in_stock == '1' %}checked{% endif %} onchange="this.form.submit()">
               <span class="checkbox-indicator"></span>
               <span class="checkbox-text">En stock uniquement</span>
             </label>
@@ -338,7 +376,7 @@
           
           <label for="sortSelect">Trier par :</label>
           <div class="select-sort-wrapper">
-            <select name="sort" id="sortSelect">
+            <select name="sort" id="sortSelect" onchange="this.form.submit()">
               <option value="" {% if not sort %}selected{% endif %}>Sélection Biwex (Pertinence)</option>
               <option value="new" {% if sort == 'new' %}selected{% endif %}>Nouveautés</option>
               <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Prix : du - cher au + cher</option>
@@ -347,7 +385,6 @@
             </select>
             <i class="bi bi-chevron-down sort-chevron"></i>
           </div>
-          <button type="submit" class="btn-filter-apply">Trier</button>
         </form>
       </div>
 
@@ -375,17 +412,14 @@
 
           <!-- Bouton Favoris Wishlist -->
           {% if current_user.is_authenticated %}
-          <form action="{{ url_for('toggle_wishlist', id=p.id) }}" method="post">
-            <input type="hidden" name="next" value="{{ request.full_path }}">
-            <button class="wishlist-btn-mytek {% if p.id in wishlist_ids %}active{% endif %}" type="submit" title="Ajouter aux favoris">
-              <i class="bi bi-heart-fill"></i>
-            </button>
-          </form>
+          <button class="wishlist-btn-mytek {% if p.id in wishlist_ids %}active{% endif %}" onclick="toggleWishlist({{ p.id }}, event)" title="Ajouter aux favoris">
+            <i class="bi bi-heart-fill"></i>
+          </button>
           {% endif %}
 
           <!-- Image avec Zoom au Survol -->
           <a href="/product/{{ p.id }}" class="card-img-link">
-            <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" class="card-prod-img" referrerpolicy="no-referrer">
+            <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" class="card-prod-img" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/placeholder/{{ p.id }}';">
           </a>
 
           <!-- Contenu Carte -->

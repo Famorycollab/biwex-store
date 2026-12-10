@@ -20,7 +20,7 @@
       <!-- Colonne Image -->
       <div class="detail-gallery-col">
         <div class="detail-img-wrapper">
-          <img src="{{ product.image }}" class="detail-main-img" alt="{{ product.name }}" referrerpolicy="no-referrer">
+          <img src="{{ product.image }}" class="detail-main-img" alt="{{ product.name }}" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/placeholder/{{ product.id }}';">
           
           <!-- Badges sur Image -->
           <div class="detail-img-badges">
@@ -109,7 +109,9 @@
           <div class="detail-qty-control">
             <label for="prodQty">Quantité :</label>
             <div class="qty-stepper">
+              <button type="button" class="btn-step" onclick="adjustQty(-1)">-</button>
               <input type="number" id="prodQty" name="qty" value="1" min="1" max="{{ product.stock }}">
+              <button type="button" class="btn-step" onclick="adjustQty(1)">+</button>
             </div>
           </div>
 
@@ -167,6 +169,12 @@
 
   <!-- Fiche Technique / Spécifications Détaillées (Style MyTek) -->
   <div class="mytek-specs-card">
+    <div class="specs-nav-tabs">
+      <button class="specs-tab-btn active" onclick="switchTab('specs')"><i class="bi bi-cpu"></i> FICHE TECHNIQUE</button>
+      <button class="specs-tab-btn" onclick="switchTab('reviews')"><i class="bi bi-chat-left-dots"></i> AVIS CLIENTS ({{ product.review_count }})</button>
+    </div>
+
+    <!-- Contenu Onglet Fiche Technique -->
     <div id="tab-specs" class="specs-tab-content active">
       <h3 class="specs-table-title">Caractéristiques Techniques Détaillées</h3>
       <table class="specs-table-mytek">
@@ -205,7 +213,6 @@
 
     <!-- Contenu Onglet Avis Clients -->
     <div id="tab-reviews" class="specs-tab-content">
-      <h3 class="specs-table-title">Avis clients ({{ product.review_count }})</h3>
       <div class="reviews-section-layout">
         
         <!-- Score global -->
@@ -305,7 +312,7 @@
           <span class="badge-stock-mytek"><i class="bi bi-check-circle-fill"></i> EN STOCK</span>
         </div>
         <a href="/product/{{ p.id }}" class="card-img-link">
-          <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" class="card-prod-img" referrerpolicy="no-referrer">
+          <img src="{{ p.image }}" alt="{{ p.name }}" loading="lazy" class="card-prod-img" referrerpolicy="no-referrer" onerror="this.onerror=null; this.src='/placeholder/{{ p.id }}';">
         </a>
         <div class="card-body-mytek">
           <div class="card-cat-brand">{{ p.category }} • Réf: BIW-{{ p.id }}</div>
@@ -335,4 +342,27 @@
 
 </div>
 
+<script>
+  function adjustQty(delta) {
+    const input = document.getElementById('prodQty');
+    if (!input) return;
+    let val = parseInt(input.value) || 1;
+    let max = parseInt(input.getAttribute('max')) || 99;
+    val = Math.max(1, Math.min(val + delta, max));
+    input.value = val;
+  }
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.specs-tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.specs-tab-content').forEach(c => c.classList.remove('active'));
+
+    if (tabId === 'specs') {
+      document.querySelector('.specs-tab-btn:nth-child(1)').classList.add('active');
+      document.getElementById('tab-specs').classList.add('active');
+    } else {
+      document.querySelector('.specs-tab-btn:nth-child(2)').classList.add('active');
+      document.getElementById('tab-reviews').classList.add('active');
+    }
+  }
+</script>
 {% endblock %}
