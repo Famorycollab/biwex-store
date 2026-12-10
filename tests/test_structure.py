@@ -9,6 +9,7 @@
 import unittest
 import os
 import py_compile
+import re
 
 
 class ProjectStructureTest(unittest.TestCase):
@@ -58,6 +59,29 @@ class ProjectStructureTest(unittest.TestCase):
             photo_path = os.path.join(self.root_dir, 'static', 'img', 'products', photo)
             self.assertTrue(os.path.exists(photo_path), f"Photo réelle manquante: {photo}")
             self.assertGreater(os.path.getsize(photo_path), 0, f"Photo réelle vide: {photo}")
+
+    def test_frontend_has_no_javascript(self):
+        """Vérifie que les pages et ressources statiques ne chargent pas de JavaScript."""
+        templates_dir = os.path.join(self.root_dir, 'templates')
+        javascript_pattern = re.compile(r'<script\b|\bon[a-z]+\s*=', re.IGNORECASE)
+
+        for filename in os.listdir(templates_dir):
+            if not filename.endswith('.html'):
+                continue
+            template_path = os.path.join(templates_dir, filename)
+            with open(template_path, encoding='utf-8') as template_file:
+                self.assertIsNone(
+                    javascript_pattern.search(template_file.read()),
+                    f"Code JavaScript détecté dans {filename}"
+                )
+
+        static_dir = os.path.join(self.root_dir, 'static')
+        for current_dir, _, filenames in os.walk(static_dir):
+            for filename in filenames:
+                self.assertFalse(
+                    filename.lower().endswith('.js'),
+                    f"Fichier JavaScript détecté : {os.path.join(current_dir, filename)}"
+                )
 
     def test_python_syntax(self):
         """Compile les scripts Python pour détecter les erreurs de syntaxe"""

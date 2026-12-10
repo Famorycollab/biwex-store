@@ -147,9 +147,9 @@
         </a>
 
         <!-- Bouton Menu Mobile Hamburger -->
-        <button class="mobile-toggle-btn" onclick="toggleMobileNav()" aria-label="Menu">
+        <label class="mobile-toggle-btn" for="mobileMenuToggle" aria-label="Menu">
           <i class="bi bi-list"></i>
-        </button>
+        </label>
 
       </div>
     </div>
@@ -237,11 +237,12 @@
     </div>
   </nav>
 
-  <!-- Mobile Drawer Menu -->
+  <!-- Menu mobile sans JavaScript -->
+  <input type="checkbox" class="mobile-menu-checkbox" id="mobileMenuToggle">
   <div class="mobile-drawer" id="mobileDrawer">
     <div class="drawer-header">
       <img src="{{ url_for('static', filename='img/logo.svg') }}" alt="Biwex" height="38">
-      <button class="drawer-close" onclick="toggleMobileNav()"><i class="bi bi-x-lg"></i></button>
+      <label class="drawer-close" for="mobileMenuToggle" aria-label="Fermer le menu"><i class="bi bi-x-lg"></i></label>
     </div>
     <div class="drawer-content">
       <div class="drawer-search">
@@ -277,7 +278,7 @@
       </ul>
     </div>
   </div>
-  <div class="drawer-overlay" id="drawerOverlay" onclick="toggleMobileNav()"></div>
+  <label class="drawer-overlay" for="mobileMenuToggle" aria-label="Fermer le menu"></label>
 
   <!-- Reassurance Bar Style MyTek (Les Avantages Biwex) -->
   <div class="reassurance-bar">
@@ -464,13 +465,6 @@
     </div>
   </a>
 
-  <!-- Bouton Retour Haut -->
-  <button class="back-to-top" id="backToTop" onclick="window.scrollTo({top:0, behavior:'smooth'})"
-    aria-label="Retour en haut">
-    <i class="bi bi-arrow-up"></i>
-  </button>
-
-  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
 </body>
 
 </html>
