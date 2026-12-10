@@ -1,9 +1,6 @@
-// ============================================================
 //  PIPELINE 2 : BUILD COMPLET SUR PUSH (Branche dev)
-//  Projet : Biwex Store - 3LIG ISG Sousse
-//  Binôme : Famory TOURE & Abdoul TRAORE
 //
-//  EXPLICATION SIMPLE POUR LA PROFESSEURE :
+//
 //  Ce pipeline se lance automatiquement dès qu'un développeur
 //  envoie (push) son code sur la branche "dev".
 //  Il contient 6 étapes (stages) obligatoires :
@@ -14,13 +11,16 @@
 //  5. Smoke Test    : Tester si le site répond HTTP 200 (test réussi)
 //  6. Archive       : Sauvegarder les rapports et preuves dans Jenkins
 //  + Cleanup        : Nettoyer et éteindre le conteneur à la fin
-// ============================================================
 
 pipeline {
     // Exécuter ce pipeline sur n'importe quel ordinateur ou agent Jenkins disponible
     agent any
 
-    // Options générales du pipeline
+    // Déclenchement automatique : vérifie GitHub chaque minute pour détecter tout nouveau push sur dev
+    triggers {
+        pollSCM('* * * * *')
+    }
+
     options {
         // Ne pas télécharger le code automatiquement au début, on le fait nous-mêmes au Stage 1
         skipDefaultCheckout(true)
@@ -48,10 +48,8 @@ pipeline {
 
     stages {
 
-        // ======================================================
         // STAGE 1 : CHECKOUT (Téléchargement du code)
         // But : Récupérer les fichiers depuis notre dépôt GitHub
-        // ======================================================
         stage('1 - Checkout') {
             steps {
                 echo '=== STAGE 1 : Récupération du code source depuis GitHub ==='
@@ -63,10 +61,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 2 : SETUP (Vérification de l'environnement)
         // But : Vérifier que les fichiers existent et que Docker fonctionne
-        // ======================================================
         stage('2 - Setup') {
             steps {
                 echo '=== STAGE 2 : Vérification des fichiers du projet et de Docker ==='
@@ -110,10 +106,9 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 3 : BUILD PARALLÈLE (Construction des images Docker)
         // But : Fabriquer EN MÊME TEMPS l'image Python 3.11 et 3.12
-        // Optimisation Cache : pip et layers mis en cache Docker (Build < 15s)
+        // Cela répond à l'exigence "Parallélisation" du sujet !
         // ======================================================
         stage('3 - Build Docker (Parallèle)') {
             parallel {
@@ -165,10 +160,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 4 : RUN DOCKER (Démarrage du conteneur de test)
         // But : Démarrer l'application dans un conteneur isolé
-        // ======================================================
         stage('4 - Run Docker') {
             steps {
                 echo '=== STAGE 4 : Démarrage du conteneur de test ==='
@@ -200,10 +193,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 5 : SMOKE TEST (Vérification rapide du site)
         // But : Tester si l'application répond HTTP 200 (test de vie)
-        // ======================================================
         stage('5 - Smoke Test') {
             steps {
                 echo '=== STAGE 5 : Exécution du Smoke Test HTTP ==='
@@ -238,10 +229,8 @@ pipeline {
             }
         }
 
-        // ======================================================
         // STAGE 6 : ARCHIVE ARTIFACTS (Archivage des preuves)
         // But : Sauvegarder les rapports de test dans Jenkins
-        // ======================================================
         stage('6 - Archive Artifacts') {
             steps {
                 echo '=== STAGE 6 : Création et archivage du rapport de build ==='
@@ -292,9 +281,8 @@ Projet DevOps 3LIG - ISG Sousse 2026/2027
     }
 
     // ======================================================
-    // ACTIONS POST-BUILD (Nettoyage optimise)
-    // NOTION CLE : On supprime le conteneur, MAIS on ne fait pas 'docker rmi'
-    // pour conserver les couches en cache et garantir un build en 10 secondes !
+    // ACTIONS POST-BUILD (Toujours executees a la fin)
+    // But : Nettoyer pour ne pas encombrer le disque dur
     // ======================================================
     post {
         always {

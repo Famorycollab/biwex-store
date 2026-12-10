@@ -20,7 +20,9 @@ Pour respecter la consigne de gestion stricte des branches imposée par l'enseig
 
 ## 🚦 Fonctionnement du Pipeline 1 (`Jenkinsfile-PR`)
 
-Dès l'ouverture ou la mise à jour d'une Pull Request ciblant `dev`, Jenkins déclenche automatiquement le pipeline de validation :
+À l'ouverture ou à la mise à jour d'une Pull Request ciblant `dev`, Jenkins peut déclencher automatiquement le pipeline de validation si le job Multibranch est configuré pour découvrir les PR :
+
+Pour que cette détection fonctionne, le job Jenkins doit être un **Multibranch Pipeline** configuré pour découvrir les Pull Requests dont la branche cible est `dev`. Activez également **Scan Multibranch Pipeline Triggers → Periodically if not otherwise run** avec un intervalle d'une minute (ou configurez un webhook GitHub). Le `pollSCM` du Jenkinsfile vérifie les changements d'une branche déjà connue ; il ne découvre pas une nouvelle PR à lui seul.
 
 ```mermaid
 flowchart LR
