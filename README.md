@@ -2,7 +2,6 @@
 
 **Établissement :** ISG Sousse — 3 LIG  
 **Année universitaire :** 2026 – 2027  
-**Enseignante :** Mme Zaineb SAKHRAWI  
 **Binôme :** Famory TOURÉ & Abdoul TRAORÉ  
 
 ---
